@@ -1,0 +1,27 @@
+# Web
+fastapi
+uvicorn[standard]
+python-multipart
+itsdangerous
+python-dotenv
+bcrypt<5
+
+# Database (SQLite by default; set DATABASE_URL=postgresql+psycopg://... for Postgres)
+sqlmodel
+psycopg[binary]
+
+# RAG
+pymupdf
+faiss-cpu
+numpy
+httpx
+langchain>=1.0
+langchain-openai
+langchain-community
+langchain-text-splitters
+openai
+
+# Optional infra (only used when the matching env var is set)
+redis
+boto3
+celery
