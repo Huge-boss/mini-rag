@@ -120,22 +120,32 @@ def _same_name(session: Session, kb_id: str, parent_id: str | None, name: str) -
         Folder.kb_id == kb_id, Folder.parent_id == parent_id, Folder.name == name)).first()
 
 
-def _folder_dict(f: Folder, by_id: dict[str, Folder]) -> dict:
+def _folder_dict(f: Folder, by_id: dict[str, Folder], counts: dict[str | None, int] | None = None) -> dict:
     parts, cur = [f.name], f
     while cur.parent_id and cur.parent_id in by_id:  # 沿 parent 往上拼出完整路径
         cur = by_id[cur.parent_id]
         parts.append(cur.name)
     return {"id": f.id, "kb_id": f.kb_id, "parent_id": f.parent_id, "name": f.name,
-            "path": "/".join(reversed(parts))}
+            "path": "/".join(reversed(parts)),
+            "doc_count": (counts or {}).get(f.id, 0)}
 
 
 @router.get("/knowledge-bases/{kb_id}/folders")
 def list_folders(kb_id: str, session: Session = Depends(get_session), user: User = Depends(current_user)):
-    """返回全部文件夹(扁平列表,带 parent_id 和 path),前端自己拼树。"""
+    """返回全部文件夹(扁平列表,带 parent_id / path / doc_count),前端自己拼树。
+    另附 root_count(=folder_id 为空的文档数)和 total_count,侧栏显示数量用。"""
     owned_kb(session, kb_id, user)
     folders = session.exec(select(Folder).where(Folder.kb_id == kb_id).order_by(Folder.name)).all()
     by_id = {f.id: f for f in folders}
-    return [_folder_dict(f, by_id) for f in folders]
+    # 按文件夹统计文档数(直接子项;根目录用 folder_id is null)
+    counts: dict[str | None, int] = {None: 0}
+    for f in folders:
+        counts[f.id] = 0
+    for doc in session.exec(select(Document.folder_id).where(Document.kb_id == kb_id)):
+        counts[doc] = counts.get(doc, 0) + 1
+    items = [_folder_dict(f, by_id, counts) for f in folders]
+    return {"items": items, "root_count": counts.get(None, 0),
+            "total_count": sum(counts.values())}
 
 
 @router.post("/knowledge-bases/{kb_id}/folders")
@@ -153,7 +163,7 @@ def create_folder(kb_id: str, body: FolderBody, session: Session = Depends(get_s
     session.add(f)
     session.commit()
     all_f = {x.id: x for x in session.exec(select(Folder).where(Folder.kb_id == kb_id))}
-    return _folder_dict(f, all_f)
+    return _folder_dict(f, all_f, {f.id: 0})
 
 
 @router.patch("/knowledge-bases/{kb_id}/folders/{folder_id}")

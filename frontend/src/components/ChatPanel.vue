@@ -136,7 +136,7 @@ function onKey(e) {
         <div class="composer">
           <textarea v-model="input" rows="2" placeholder="向知识库提问,Enter 发送,Shift+Enter 换行" @keydown="onKey" />
           <div class="composer-bar">
-            <ScopePicker v-model="scope" :locked="!!convId" class="pill" />
+            <ScopePicker v-model="scope" :locked="!!convId" @new-chat="newChat" />
             <button class="pill toggle" :class="{ on: mode === 'deep' }"
                     title="深度模式会先展示思考过程" @click="mode = mode === 'deep' ? 'fast' : 'deep'">深度思考</button>
             <select v-model="projectId" class="pill" @change="moveToProject" title="归属项目(项目记忆会注入回答)">
