@@ -17,6 +17,14 @@ async function vote(r) {
   } catch (e) { notify(e.message) }
 }
 
+// 正文里的来源胶囊(markdown.js 生成,v-html 里没法绑 @click,所以在外层做事件委托):点击打开第一个来源对应的 PDF 页
+function onMarkdownClick(e) {
+  const pill = e.target.closest?.('.cite')
+  if (!pill) return
+  const c = props.msg.citations?.[Number(pill.dataset.n.split(',')[0]) - 1]
+  if (c) openReader(c.document_id, c.source, c.page_no || 1)
+}
+
 async function toggleHits() {
   if (hits.value) return (hits.value = null)
   try {
@@ -39,7 +47,7 @@ async function toggleHits() {
           <span v-for="(t, i) in msg.tools" :key="i" class="chip">{{ t }}</span>
         </div>
 
-        <div class="markdown" v-html="renderMarkdown(msg.content)" />
+        <div class="markdown" @click="onMarkdownClick" v-html="renderMarkdown(msg.content, msg.citations)" />
         <span v-if="msg.streaming && !msg.content" class="muted">思考中…</span>
         <p v-if="msg.error" class="error">{{ msg.error }}</p>
 

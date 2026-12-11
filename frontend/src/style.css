@@ -164,3 +164,8 @@ button.pill.toggle.on { background: var(--brand); border-color: var(--brand); co
 .send:disabled { background: #b8c7f5; opacity: 1; }
 .send.stop { background: var(--danger); font-size: 13px; }
 .send:hover:not(:disabled) { border: 0; filter: brightness(1.08); }
+
+/* 正文里的来源胶囊(参考 ChatGPT):文件名 +N,悬停看片段,点击跳到 PDF 对应页 */
+.cite { display: inline-flex; align-items: center; gap: 4px; margin: 0 2px; padding: 0 8px; height: 20px; border-radius: 10px; background: #eceff3; color: #475467; font-size: 12px; line-height: 20px; vertical-align: baseline; cursor: pointer; white-space: nowrap; }
+.cite:hover { background: #dbe4fb; color: var(--brand); }
+.cite i { font-style: normal; color: var(--muted); }

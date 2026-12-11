@@ -146,11 +146,15 @@ def drop_deleted(session: Session, docs: list[LCDocument]) -> list[LCDocument]:
     return [d for d in docs if d.metadata.get("document_id") in live]
 
 
-def format_for_prompt(docs: list[LCDocument]) -> str:
-    """拼进 LLM 上下文:每段前标 [序号 - 文件名]。"""
+def format_for_prompt(docs: list[LCDocument], numbers: list[int] | None = None) -> str:
+    """
+    拼进 LLM 上下文:每段前标 [编号 - 文件名]。
+    编号 = 该块在"本轮全部引用"里的序号(agent._remember 给出),模型在答案里写 [编号] 前端就能对应到同一条引用。
+    """
+    numbers = numbers or list(range(1, len(docs) + 1))
     return "\n\n".join(
-        f"[{i} - {d.metadata.get('source') or '未知来源'}]\n{(d.page_content or '').strip()}"
-        for i, d in enumerate(docs, 1))
+        f"[{n} - {d.metadata.get('source') or '未知来源'}]\n{(d.page_content or '').strip()}"
+        for n, d in zip(numbers, docs))
 
 
 def citations_from_docs(session: Session, docs: list[LCDocument]) -> list[dict]:
